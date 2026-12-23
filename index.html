@@ -1,0 +1,24 @@
+<!doctype html>
+<html
+lang=en><head><meta
+charset=utf-8><meta
+name=viewport
+content='width=device-width,initial-scale=1'><title>Fearless Forge</title><style>body{font-family:system-ui;background:#07111f;color:#e8f1ff;margin:0}main{max-width:980px;margin:auto;padding:32px}h1{font-size:42px}.sub{color:#9fb6d8}textarea{width:100%;min-height:150px;background:#0d1d33;color:#fff;border:1px solid#2a4a73;border-radius:12px;padding:14px}button{background:#00c2ff;border:0;padding:13px 22px;border-radius:10px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.card{background:#0d1d33;border:1px solid#213d61;border-radius:14px;padding:18px}.tag{color:#00e5a0}</style></head><body><main><p
+class=tag>CLOUD9 x JETBRAINS - CATEGORY 2 (LoL)</p><h1>Fearless Forge</h1><p
+class=sub>Paste match history, get a coach brief, an explainable ban plan and a Fearless pool map in one click.</p><p>One line per game: Champion, Role, Result, K/D/A</p><textarea
+id=in>Ahri, Mid, Win, 8/2/11
+Ahri, Mid, Win, 6/3/9
+Orianna, Mid, Loss, 3/5/7
+Azir, Mid, Win, 7/1/10
+Ahri, Mid, Loss, 4/6/5
+Sejuani, Jungle, Win, 2/3/14
+Vi, Jungle, Win, 5/2/12</textarea><p><button
+onclick=run()>Forge coach brief</button></p><div
+class=grid><section
+class=card><h2>Coach brief</h2><div
+id=brief></div></section><section
+class=card><h2>Explainable ban plan</h2><ol
+id=bans></ol></section><section
+class=card><h2>Fearless pool map</h2><ul
+id=pool></ul></section></div><p
+class=sub>Methodology: parse pasted history locally, rank champions by games, win rate and KDA, flag comfort picks to ban, and mark champions burned under Fearless rules. LoL macro scouting and draft management without spreadsheet chaos.</p></main><script>run=function(){rows=document.getElementById('in').value.trim().split(/\n+/).map(function(l){return l.split(',').map(function(s){return s.trim()})}).filter(function(r){return r.length>=3});m={};wins=0;rows.forEach(function(r){win=/win/i.test(r[2]);if(win)wins++;k=(r[3]||'0/0/0').split('/').map(Number);x=m[r[0]]||(m[r[0]]={c:r[0],role:r[1],g:0,w:0,k:0,d:0,a:0});x.g++;x.w+=win?1:0;x.k+=k[0]||0;x.d+=k[1]||0;x.a+=k[2]||0});arr=Object.values(m).map(function(x){x.wr=x.w/x.g;x.kda=(x.k+x.a)/Math.max(1,x.d);x.score=x.g*2+x.w*3+x.kda;return x}).sort(function(a,b){return b.score-a.score});document.getElementById('brief').innerHTML=rows.length+' games, '+Math.round(100*wins/Math.max(1,rows.length))+'% win rate. Comfort core: '+arr.slice(0,3).map(function(x){return x.c}).join(', ')+'. Ban top comfort, force pool toward '+(arr[arr.length-1]||{}).c+'.';document.getElementById('bans').innerHTML=arr.slice(0,5).map(function(x){return '<li><b>'+x.c+'</b> - '+x.g+' games, '+Math.round(100*x.wr)+'% WR, '+x.kda.toFixed(1)+' KDA. Highest comfort score.</li>'}).join('');document.getElementById('pool').innerHTML=arr.map(function(x){return '<li>'+x.c+' ('+x.role+') - burned in Fearless, '+x.g+' game(s)</li>'}).join('')};run()</script></body></html>
